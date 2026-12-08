@@ -160,7 +160,31 @@ class Score:
         引数 screen：画面Surface
         """
         self.img = self.fonto.render(f"Score: {self.value}", 0, self.color)
-        screen.blit(self.img, self.rct)        
+        screen.blit(self.img, self.rct)  
+class Explosion:
+    """
+    爆弾を打ち落としたときの爆発エフェクトに関するクラス
+    """
+    def __init__(self, bomb: "Bomb"):
+        """
+        爆発画像のリスト，表示位置，表示時間を設定する
+        引数 bomb：爆発する爆弾（Bombインスタンス）
+        """
+        img = pg.image.load("fig/explosion.gif")
+        self.imgs = [img, pg.transform.flip(img, True, True)]
+        self.rct = img.get_rect()
+        self.rct.center = bomb.rct.center
+        self.life = 50  # 表示するフレーム数
+
+    def update(self, screen: pg.Surface):
+        """
+        表示時間を減らし，2つの画像を交互に描画する
+        引数 screen：画面Surface
+        """
+        self.life -= 1
+        if self.life > 0:
+            # 10フレームごとに切り替えて，ちらつきを抑える
+            screen.blit(self.imgs[self.life // 10 % 2], self.rct)              
 
 
 def main():
@@ -171,6 +195,7 @@ def main():
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
     beams = []  # ビームのリスト
     score = Score()
+    explosions = []  # 爆発のリスト
     clock = pg.time.Clock()
     tmr = 0
     while True:
@@ -198,6 +223,7 @@ def main():
                 if beam is not None and beam.rct.colliderect(bomb.rct):
                     # ビームが当たったら両方消す
                     beams[j] = None
+                    explosions.append(Explosion(bomb))
                     bombs[i] = None
                     # こうかとんが喜ぶ画像に切り替える
                     bird.change_img(6, screen)
@@ -214,6 +240,9 @@ def main():
             beam.update(screen)
         for bomb in bombs:
             bomb.update(screen)
+        explosions = [ex for ex in explosions if ex.life > 0]
+        for ex in explosions:
+            ex.update(screen)    
         score.update(screen)
         pg.display.update()
         tmr += 1
