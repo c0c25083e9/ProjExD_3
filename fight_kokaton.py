@@ -94,11 +94,17 @@ class Beam:
         こうかとんの向きに応じたビーム画像Surfaceを生成する
         引数 bird：ビームを放つこうかとん（Birdインスタンス）
         """
+        # こうかとんの向き（横と縦の移動量）をビームの速度にする
         self.vx, self.vy = bird.dire
+        # 速度から回転角度（度）を求める（画面は下が正なのでvyの符号を反転する）
         angle = math.degrees(math.atan2(-self.vy, self.vx))
+        # ビーム画像を読み込み，向きに合わせて回転する（拡大率は等倍）
         self.img = pg.transform.rotozoom(pg.image.load("fig/beam.png"), angle, 1.0)
+        # 回転後の画像のRectを取得する
         self.rct = self.img.get_rect()
+        # 横位置：こうかとんの中心から，向いている方向へ横幅1つ分ずらす
         self.rct.centerx = bird.rct.centerx + bird.rct.width * self.vx // 5
+        # 縦位置：こうかとんの中心から，向いている方向へ高さ1つ分ずらす
         self.rct.centery = bird.rct.centery + bird.rct.height * self.vy // 5
 
 
