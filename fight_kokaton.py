@@ -171,6 +171,8 @@ def main():
                         # ビームが当たったら両方消す
                         beam = None
                         bomb = None
+                        # こうかとんが喜ぶ画像に切り替える
+                        bird.change_img(6, screen)
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
